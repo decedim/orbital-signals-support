@@ -212,7 +212,11 @@
   for (const [lang,name] of choices) picker.add(new Option(name,lang));
   label.append(caption,picker);
   function show() {
-    const anchor = document.getElementById(location.hash.slice(1));
+    // Apple previously used #privacy-en as the default in eight storefronts.
+    // Keep that URL automatic. A reader's deliberate choice uses a distinct fragment.
+    const hash = location.hash;
+    const legacy = 'Android' === 'iPhone' && hash === '#privacy-en';
+    const anchor = legacy ? null : document.getElementById(hash.slice(1).replace(/^lang-/,'privacy-'));
     const requested = anchor?.closest('section');
     const active = requested || pages.find(s => s.lang === browser);
     document.documentElement.lang = active.lang;
@@ -224,7 +228,7 @@
     if (anchor && requested && anchor !== requested) anchor.scrollIntoView();
   }
   picker.onchange = () => {
-    history.replaceState(null,'',picker.value ? '#privacy-'+picker.value : location.pathname+location.search);
+    history.replaceState(null,'',picker.value ? '#lang-'+picker.value : location.pathname+location.search);
     show();
   };
   window.addEventListener('hashchange',show);
